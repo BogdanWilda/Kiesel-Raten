@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiesel-Raten</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#e8ebe4;--surf:#f8f9f4;--ink:#1f2a25;--mut:#59655e;--acc:#2f6b4f;--accT:#fff;--stone:#8d8a82;--stone2:#6f6c65;--ok:#2a7a4a;--bad:#b4532f;--line:#c9d0c3;--spk:#d9a21c;--hi:#fff1c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171e1b;--surf:#222c27;--ink:#eef2ec;--mut:#a3b0a8;--acc:#7fb596;--accT:#10201a;--stone:#a9a69d;--stone2:#7d7a72;--ok:#7fcf9b;--bad:#e9906b;--line:#3a4a42;--spk:#ffe9a3;--hi:#3d3512}}
+:root[data-theme="dark"]{--bg:#171e1b;--surf:#222c27;--ink:#eef2ec;--mut:#a3b0a8;--acc:#7fb596;--accT:#10201a;--stone:#a9a69d;--stone2:#7d7a72;--ok:#7fcf9b;--bad:#e9906b;--line:#3a4a42;--spk:#ffe9a3;--hi:#3d3512}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent;background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px);background-size:22px 22px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,var(--spk) 0 1.6px,transparent 2.4px),radial-gradient(circle,var(--spk) 0 1.2px,transparent 2px);background-size:97px 97px,151px 151px;background-position:10px 20px,60px 90px;opacity:.4;animation:tw 3s ease-in-out infinite alternate}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:64px 16px 40px;min-height:100vh}
+h1{font-size:44px;font-weight:800;margin:6px 0 8px;text-align:center;letter-spacing:-.02em;background:linear-gradient(100deg,var(--ink) 30%,#e8b84a 44%,#fff3c4 50%,#e8b84a 56%,var(--ink) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+h2{font-size:26px;font-weight:800;margin:0 0 8px;line-height:1.15}
+p{margin:0 0 14px;line-height:1.45;color:var(--mut);font-size:17px}
+.card{background:var(--surf);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;font-size:20px;border:1.5px solid var(--line);border-bottom-width:4px;background:var(--surf);color:var(--ink);border-radius:14px;padding:15px 0;min-width:48px;cursor:pointer;flex:1;transition:transform .12s}
+button:active:not(:disabled){transform:translateY(3px) scale(.97)}
+button:focus-visible,.nin:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--acc);color:var(--accT);border-color:var(--acc);width:100%;flex:none;margin-top:8px;background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);background-size:250% 100%;animation:shine 3s linear infinite}
+button.alt{background-color:var(--surf);color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.25;cursor:not-allowed;text-decoration:line-through}
+.lbl{font-size:16px;color:var(--mut);margin:0 0 8px}
+.tag{font-size:15px;color:var(--mut)}
+.loser{color:var(--bad)}
+.nrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.nrow:last-child{margin:0}.av{font-size:32px}
+.nin{flex:1;min-width:0;font:inherit;font-weight:700;font-size:19px;padding:12px 14px;border:1.5px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);color:var(--ink)}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:20px}.pl:last-child{border:0}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps span{flex:1;text-align:center;padding:7px 2px;border-radius:99px;background:var(--surf);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--mut)}
+.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:22px;margin:8px 0 16px}
+.stepper button{flex:none;width:76px;height:76px;font-size:38px;border-radius:50%;padding:0}
+.stepper .v{font-size:104px;font-weight:800;min-width:90px;text-align:center;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid button{font-size:32px;padding:18px 0}
+.pc{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;background:var(--surf);border:2px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:10px}
+.pc.turn{border-color:var(--acc);background:var(--hi);box-shadow:0 0 0 3px var(--acc)}
+.pc.out{opacity:.5}
+.pc .av{font-size:42px;line-height:1}
+.pc .nm{font-size:20px;font-weight:800;line-height:1.1;margin-bottom:4px;word-break:break-word}
+.pc .sub{font-size:14px;font-weight:700;color:var(--acc);min-height:18px}
+.pc.hit .sub{color:var(--ok);animation:open .4s var(--T) both}
+#app>.pc.hit{animation:rise .35s both,hitin .3s var(--T) both}
+.hd{position:relative;width:68px;height:68px}
+.fst,.opn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1}
+.fst:not(.still){animation:shake .45s calc(var(--d) - .45s) both,vanish .05s var(--d) forwards}
+.fst.still{animation:idle 2.8s ease-in-out infinite}
+.opn{animation:open .45s var(--d) both}
+.cnt{position:absolute;right:-8px;bottom:-10px;min-width:36px;height:36px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:open .45s var(--d) both}
+.tp{text-align:center;min-width:52px}.tp small{display:block;font-size:13px;color:var(--mut)}.tp b{font-size:46px;line-height:1}
+#app>.sum{text-align:center;background:var(--ink);color:var(--bg);border-radius:20px;padding:12px;margin:6px 0 14px;animation:open .5s var(--d) both}
+.sum small{display:block;font-size:15px}.sum b{font-size:76px;line-height:1}
+#app>.after{animation:rise .5s var(--ad,0s) both}
+#app>button.main.after{animation:rise .5s var(--ad,0s) both,shine 3s linear infinite}
+.st{display:inline-flex;gap:3px;vertical-align:middle}
+.s{font-size:15px;width:1.4em;height:1.1em;position:relative;display:inline-block;border-radius:50% 46% 52% 48%/58% 52% 48% 44%;box-shadow:inset -.12em -.12em .2em rgba(0,0,0,.25);background:radial-gradient(circle at 22% 24%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 74% 58%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 35% 30%,var(--stone),var(--stone2))}
+.s::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 32% 40%,#111 0 .07em,#fff .08em .17em,transparent .18em),radial-gradient(circle at 68% 40%,#111 0 .07em,#fff .08em .17em,transparent .18em)}
+.s::after{content:"";position:absolute;left:36%;width:28%;top:58%;height:.16em;border-bottom:.06em solid #111;border-radius:0 0 1em 1em}
+.s.off{background:none;border:1.5px dashed var(--line);box-shadow:none}.s.off::before,.s.off::after{display:none}
+.mascot{display:flex;justify-content:center;align-items:flex-end;height:96px}
+.mascot .s{font-size:64px;animation:bounce 1.5s ease-in-out infinite}
+.dots::after{content:"";animation:dots 1.2s steps(1) infinite}
+.snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:8}
+.snd button{width:46px;height:46px;padding:0;font-size:21px;border-radius:50%;flex:none}
+.cf{position:fixed;top:-40px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes tw{from{opacity:.1}to{opacity:.7}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-3px,0)}80%{transform:translate(3px,1px)}}
+@keyframes vanish{to{opacity:0;transform:scale(.4)}}
+@keyframes open{from{opacity:0;transform:scale(.2) rotate(-25deg)}70%{transform:scale(1.15)}to{opacity:1;transform:none}}
+@keyframes idle{50%{transform:translateY(-2px) scale(1.05)}}
+@keyframes hitin{from{border-color:var(--line);box-shadow:none}to{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1.08,.92)}45%{transform:translateY(-22px) scale(.95,1.07)}}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#app>*{animation:rise .35s both}
+.noanim *{animation:none!important}
+.noanim .fst:not(.still){opacity:0}
+.noanim .pc.hit{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.fst:not(.still){opacity:0}}
+</style>
+</head>
+<body>
+<div class="snd"><button id="bs" onclick="tgS()" aria-label="Geräusche an oder aus">🪨</button></div>
+<div id="app"></div>
+<script>
+var S={n:3,h:1},app=document.getElementById("app"),AV=["🦊","🐸","🐙","🦉","🐧","🦄"],BN=["Anna","Lena","Sophie","Marie","Lisa","Julia","Max","Jonas","Felix","Paul","Lukas","Tim"],
+NQ=["Keiner richtig. Die Kiesel kichern.","Alle daneben! Sogar die Kiesel lachen.","Null Treffer. Die Wahrsager haben frei.","Niemand trifft. Wer nur geraten hat, bitte melden."],
+HQ=["Legt einen Kiesel ab und grinst.","Die Wahrsagerin vom Jahrmarkt wäre neidisch.","Der Kiesel fliegt davon wie aus einer Schleuder.","Verdächtig gut. Hat da jemand gespickt?"],
+TQ=["Zählt die Kiesel an den Fingern.","Fragt den eigenen Kiesel um Rat.","Tut so, als wüsste er es.","Setzt die Lesebrille auf."],
+PQ=["Mach ein Pokergesicht.","Nicht blinzeln!","Kiesel lügen nicht, du schon.","Hand ruhig halten!"],
+EQ=["Gibt eine Runde aus!","Bekommt den Titel Steinherz.","Die Kiesel mochten ihn zu sehr.","Kopf hoch, nächstes Mal klappt es."];
+function q(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+/* Ton */
+var AC,sOn=true;
+function ctx(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state=="suspended")AC.resume();return AC}
+function tone(f,t,d,ty,v){var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function tick(t,f,v){var n=AC.sampleRate*.05,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=3;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t)}
+function sfx(k){if(!sOn||!ctx())return;var t=AC.currentTime,i;
+ if(k=="click")tick(t,1400+Math.random()*700,.8);
+ else if(k=="clack")tick(t,700+Math.random()*300,1.2);
+ else if(k=="rattle")for(i=0;i<7;i++)tick(t+i*.07+Math.random()*.03,900+Math.random()*900,.6);
+ else if(k=="win")[523,659,784,1047].forEach(function(f,j){tone(f,t+j*.09,.35,"sine",.25)});
+ else if(k=="wah"){tone(247,t,.3,"sawtooth",.1);tone(208,t+.3,.5,"sawtooth",.1)}
+ else if(k=="fanfare")[392,523,659,784,1047,1047].forEach(function(f,j){tone(f,t+j*.12,.4,"triangle",.3)})}
+function tgS(){sOn=!sOn;document.getElementById("bs").textContent=sOn?"🪨":"🤫"}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button")&&!e.target.closest(".snd"))sfx("click")});
+function confetti(){var a=["🪨","⭐","🎉","✨","💎","🌟"];for(var i=0;i<24;i++){var c=document.createElement("div");c.className="cf";c.textContent=a[i%a.length];c.style.left=Math.random()*95+"vw";c.style.animationDelay=Math.random()*.6+"s";c.style.fontSize=(18+Math.random()*20)+"px";document.body.appendChild(c);setTimeout(function(x){x.remove()},3000,c)}}
+/* Bausteine */
+function stones(n,m){var h="";for(var i=0;i<m;i++)h+='<span class="s'+(i<n?"":" off")+'"></span>';return '<span class="st">'+h+'</span>'}
+function steps(n){return '<div class="steps">'+["1 Verstecken","2 Raten","3 Aufdecken"].map(function(t,i){return '<span class="'+(i==n?"on":"")+'">'+t+'</span>'}).join("")+'</div>'}
+function cards(L,tot){var h="",T=(.6+.7*L.length).toFixed(2)+"s";
+ L.forEach(function(p,k){var d=(.6+.7*k).toFixed(2)+"s",hand=p.h!==undefined?'<span class="fst" style="--d:'+d+'">✊</span><span class="opn" style="--d:'+d+'">🖐️</span><span class="cnt" style="--d:'+d+'">'+p.h+'</span>':'<span class="fst still">✊</span>';
+  h+='<div class="pc'+(p.t?" turn":"")+(p.hit?" hit":"")+(p.s<1?" out":"")+'" style="--T:'+T+'"><div class="av">'+p.a+'</div><div><div class="nm">'+p.n+'</div>'+stones(p.s,3)+'<div class="sub">'+(p.hit?"Treffer! −1 Kiesel":(p.t?"ist dran":""))+'</div></div><div class="hd">'+hand+'</div><div class="tp"><small>Tipp</small><b>'+(p.g===undefined?"–":p.g)+'</b></div></div>'});
+ if(tot!==undefined)app.style.setProperty("--ad",T);else app.style.removeProperty("--ad");
+ return h+(tot===undefined?"":'<div class="sum" style="--d:'+T+'"><small>Summe aller Kiesel</small><b>'+tot+'</b></div>')}
+function show(h){app.className="";app.style.removeProperty("--ad");app.innerHTML=h;window.scrollTo(0,0)}
+function act(){return S.p.map(function(p,i){return p.stones>0?i:-1}).filter(function(i){return i>=0})}
+function humans(){return act().filter(function(i){return S.p[i].human}).length}
+/* Start */
+function setup(){
+ var o=function(k,v){return '<button class="'+(S[k]==v?"sel":"")+'" onclick="S.'+k+'='+v+';if(S.h>S.n)S.h=S.n;setup()">'+v+'</button>'},n="",h="",nm="",i;
+ S.names=S.names||[];for(i=2;i<=6;i++)n+=o("n",i);for(i=1;i<=S.n;i++)h+=o("h",i);
+ for(i=0;i<S.h;i++)nm+='<div class="nrow"><span class="av">'+AV[i]+'</span><input class="nin" maxlength="12" placeholder="'+(S.h>1?"Spieler "+(i+1):"Du")+'" value="'+esc(S.names[i]||"")+'" oninput="S.names['+i+']=this.value.trim()"></div>';
+ show('<div class="mascot"><span class="s"></span></div><h1>Kiesel-Raten</h1><p>Verstecke 0 bis 3 Kiesel in der Faust und rate, wie viele es zusammen sind. Jede Zahl darf nur einmal genannt werden. Wer richtig rät, legt einen Kiesel ab. Wer als Letzter noch Kiesel hat, verliert.</p><div class="card"><div class="lbl">Wie viele Spieler?</div><div class="row">'+n+'</div></div><div class="card"><div class="lbl">Davon echte Menschen (der Rest sind Bots)</div><div class="row">'+h+'</div></div><div class="card"><div class="lbl">Deine Namen (Bots bekommen zufällige Namen)</div>'+nm+'</div><button class="main" onclick="startGame()">Los geht’s</button><button class="main alt" onclick="onl()">🌐 Online mit Freunden</button>')}
+function startGame(){S.p=[];var pool=BN.slice().sort(function(){return Math.random()-.5}),i,hu;
+ for(i=0;i<S.n;i++){hu=i<S.h;S.p.push({a:AV[i],name:esc(hu?(S.names[i]||(S.h>1?"Spieler "+(i+1):"Du")):pool.pop()),human:hu,stones:3})}
+ S.start=0;round()}
+function round(){var a=act();S.hands={};S.guesses={};S.max=a.reduce(function(s,i){return s+S.p[i].stones},0);S.pq=a.filter(function(i){return S.p[i].human});
+ a.forEach(function(i){if(!S.p[i].human)S.hands[i]=Math.floor(Math.random()*(S.p[i].stones+1))});nextPick()}
+function handoff(i,cb){if(humans()<2){cb();return}S.cb=cb;show('<h2>Handy weitergeben</h2><p>Jetzt ist <b style="color:var(--ink)">'+S.p[i].a+' '+S.p[i].name+'</b> dran. Alle anderen schauen weg.</p><button class="main" onclick="S.cb()">Ich bin '+S.p[i].name+'</button>')}
+function nextPick(){if(!S.pq.length){beginGuess();return}var i=S.pq.shift();handoff(i,function(){S.v=0;S.cur=i;S.pqq=q(PQ);pickDraw()})}
+function pickDraw(){var i=S.cur,m=S.p[i].stones;show(steps(0)+'<h2>'+S.p[i].a+' '+S.p[i].name+': Kiesel verstecken</h2><p>Du hast '+m+' Kiesel. Wie viele steckst du in die Faust? '+S.pqq+'</p><div class="stepper"><button onclick="S.v=Math.max(0,S.v-1);pickDraw()" aria-label="Weniger">−</button><div class="v">'+S.v+'</div><button onclick="S.v=Math.min('+m+',S.v+1);pickDraw()" aria-label="Mehr">+</button></div><div style="text-align:center;margin-bottom:10px">'+stones(S.v,m)+'</div><button class="main" onclick="S.hands['+i+']=S.v;nextPick()">Verstecken</button>')}
+function beginGuess(){sfx("rattle");var a=act(),k=a.indexOf(S.start);if(k<0)k=0;S.order=a.slice(k).concat(a.slice(0,k));S.gi=0;nextGuess()}
+function used(){return Object.keys(S.guesses).map(function(k){return S.guesses[k]})}
+function gl(){return cards(S.order.map(function(i){var p=S.p[i];return {a:p.a,n:p.name,g:S.guesses[i],s:p.stones,t:S.order[S.gi]===i}}))}
+function nextGuess(){if(S.gi>=S.order.length){reveal();return}var i=S.order[S.gi];
+ if(!S.p[i].human){show(steps(1)+'<h2>'+S.p[i].a+' '+S.p[i].name+' überlegt<span class="dots"></span></h2><p>'+q(TQ)+'</p>'+gl());setTimeout(function(){S.guesses[i]=botGuess(i);S.gi++;nextGuess()},1000);return}
+ handoff(i,function(){guessDraw(i)})}
+function guessDraw(i){var u=used(),b="",g;for(g=0;g<=S.max;g++)b+='<button '+(u.indexOf(g)>=0?"disabled":"")+' onclick="S.guesses['+i+']='+g+';S.gi++;nextGuess()">'+g+'</button>';
+ show(steps(1)+'<h2>'+S.p[i].a+' '+S.p[i].name+': Summe raten</h2><p>In deiner Faust: <b style="color:var(--ink)">'+S.hands[i]+'</b>. Insgesamt sind 0 bis '+S.max+' Kiesel im Spiel. Schon genannte Zahlen sind gesperrt.</p>'+gl()+'<div class="grid">'+b+'</div>')}
+function botGuess(i){var dp=[1];
+ act().forEach(function(j){if(j===i)return;var n=[],m=S.p[j].stones,a;for(a=0;a<dp.length+m;a++)n[a]=0;dp.forEach(function(v,a){for(var k=0;k<=m;k++)n[a+k]+=v/(m+1)});dp=n});
+ var u=used(),w=[],t=0,g;for(g=0;g<=S.max;g++){var p=u.indexOf(g)>=0?0:Math.pow(dp[g-S.hands[i]]||0,2)+0.0005;w.push(p);t+=p}
+ var r=Math.random()*t;for(g=0;g<w.length;g++){r-=w[g];if(r<=0)return g}return w.length-1}
+function reveal(){var a=act(),tot=0,hit=-1;a.forEach(function(i){tot+=S.hands[i]});a.forEach(function(i){if(S.guesses[i]===tot)hit=i});
+ if(hit>=0)S.p[hit].stones--;var over=act().length<=1;
+ var L=a.map(function(i){var p=S.p[i];return {a:p.a,n:p.name,h:S.hands[i],g:S.guesses[i],hit:i===hit,s:p.stones}}),qp=hit>=0?'<b style="color:var(--ink)">'+S.p[hit].name+'</b> trifft! '+q(HQ):q(NQ);
+ show(steps(2)+'<h2>Hände auf!</h2>'+cards(L,tot)+'<p class="after">'+qp+'</p><button class="main after" onclick="'+(over?"end()":"nextRound()")+'">'+(over?"Ergebnis ansehen":"Nächste Runde")+'</button>');
+ a.forEach(function(x,k){setTimeout(function(){sfx("clack")},600+700*k)});setTimeout(function(){sfx(hit>=0?"win":"wah");if(hit>=0)confetti()},600+700*a.length)}
+function nextRound(){var n=S.start;do{n=(n+1)%S.p.length}while(S.p[n].stones<1);S.start=n;round()}
+function end(){var l=act()[0],p=S.p[l],h="";confetti();sfx("fanfare");
+ S.p.forEach(function(x,i){h+='<div class="pl'+(i===l?" loser":"")+'"><span>'+x.a+' '+x.name+'</span><span>'+(i===l?"verliert":"gewinnt")+'</span></div>'});
+ show('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+p.a+' '+p.name+'</b>. '+q(EQ)+'</p><div class="card">'+h+'</div><button class="main" onclick="startGame()">Nochmal spielen</button><button class="main alt" onclick="setup()">Einstellungen ändern</button>')}
+/* Online (Firebase) */
+var O={pl:{},rd:{},gs:{},hd:{}};
+function on(i){var p=O.pl[i];return p?esc(p.name):"?"}
+function oa(i){var p=O.pl[i];return p?p.av:"❔"}
+function pids(){return Object.keys(O.pl).sort(function(a,b){return O.pl[a].t-O.pl[b].t})}
+function er(t){var e=document.getElementById("er");if(e)e.textContent=t}
+function RF(p){return FB.ref(FB.db,p)}
+function RR(p){return RF("rooms/"+O.code+"/"+p)}
+async function onl(){
+ if(!window.FB){show('<h2>Online nicht verfügbar</h2><p>Die Verbindung zu Firebase konnte nicht geladen werden. Prüfe dein Internet und lade die Seite neu.</p><button class="main" onclick="setup()">Zurück</button>');return}
+ try{if(!FB.auth.currentUser)await FB.signInAnonymously(FB.auth);O.id=FB.auth.currentUser.uid}
+ catch(e){show('<h2>Anmeldung fehlgeschlagen</h2><p>Die anonyme Anmeldung ist in Firebase nicht aktiviert oder das Netz ist weg.</p><button class="main" onclick="setup()">Zurück</button>');return}
+ show('<h2>Online spielen</h2><p>Jeder spielt auf dem eigenen Handy, ganz ohne Konto. Erstelle einen Raum oder tritt mit dem Code eines Freundes bei.</p><div class="card"><div class="lbl">Dein Name</div><div class="nrow"><input id="on" class="nin" maxlength="12" value="'+esc((S.names&&S.names[0])||"")+'"></div></div><button class="main" onclick="mk()">Raum erstellen</button><div class="card" style="margin-top:16px"><div class="lbl">Code von einem Freund</div><div class="nrow"><input id="oc" class="nin" maxlength="4" placeholder="z. B. KWAT" style="text-transform:uppercase"></div></div><button class="main" onclick="jn()">Beitreten</button><p id="er" class="loser" style="margin-top:10px"></p><button class="main alt" onclick="setup()">Zurück</button>')}
+async function mk(){var c="",L="ABCDEFGHJKLMNPRSTUWZ",i;for(i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];
+ try{await FB.set(RF("rooms/"+c+"/state"),{host:O.id,phase:"lobby",round:0,start:0,max:0});await enter(c)}catch(e){er("Raum konnte nicht erstellt werden. Sind die Regeln in Firebase eingetragen?")}}
+async function jn(){var c=document.getElementById("oc").value.trim().toUpperCase();if(c.length!=4){er("Bitte 4 Buchstaben eingeben.");return}
+ try{var s=await FB.get(RF("rooms/"+c+"/state"));if(!s.exists()){er("Diesen Raum gibt es nicht.");return}await enter(c)}catch(e){er("Beitritt fehlgeschlagen.")}}
+async function enter(c){var n=document.getElementById("on").value.trim()||"Spieler";O.code=c;
+ await FB.set(RR("players/"+O.id),{name:n,t:Date.now()});
+ try{var h=await FB.get(RF("private/"+O.id+"/hand"));if(h.exists())O.my=h.val()}catch(e){}
+ FB.onValue(RR("state"),function(s){O.st=s.val();ot()},lost);
+ [["players","pl"],["ready","rd"],["guess","gs"],["hands","hd"]].forEach(function(x){FB.onValue(RR(x[0]),function(s){O[x[1]]=s.val()||{};ot()},lost)})}
+function lost(){app.innerHTML='<h2>Verbindung unterbrochen</h2><p>Lade die Seite neu und tritt mit demselben Code wieder bei.</p>'}
+function ot(){var s=O.st;if(!s)return;var q=s.seq&&s.seq.length?s.seq:pids();Object.keys(O.pl).forEach(function(i){var k=q.indexOf(i);O.pl[i].av=AV[(k<0?q.length:k)%6]});host();ui()}
+function hw(p){var k=O.st.phase+O.st.round;if(O.last===k)return;O.last=k;FB.update(RR("state"),p).catch(function(){O.last=""})}
+function host(){var s=O.st;if(s.host!==O.id)return;var o=s.order||[],r=s.round;
+ function all(m){return o.length>0&&o.every(function(i){return m[i]&&m[i].round===r})}
+ if(s.phase=="pick"&&all(O.rd))hw({phase:"guess"});
+ else if(s.phase=="guess"&&all(O.gs))hw({phase:"reveal"});
+ else if(s.phase=="reveal"&&all(O.hd)){var t=0,hit=null,h={},g={};o.forEach(function(i){h[i]=O.hd[i].v;g[i]=O.gs[i].v;t+=h[i]});o.forEach(function(i){if(g[i]===t)hit=i});
+  var st=Object.assign({},s.stones);if(hit)st[hit]--;var left=Object.keys(st).filter(function(i){return st[i]>0}).length;
+  hw({phase:"result",stones:st,result:{t:t,hit:hit,h:h,g:g,before:s.stones,over:left<=1}})}}
+function nr(first){var s=O.st,seq=first?pids():s.seq,stn=s.stones,start=first?0:s.start;
+ if(first){stn={};seq.forEach(function(i){stn[i]=3})}else{do{start=(start+1)%seq.length}while(!(stn[seq[start]]>0))}
+ var ord=seq.slice(start).concat(seq.slice(0,start)).filter(function(i){return stn[i]>0}),mx=0;ord.forEach(function(i){mx+=stn[i]});
+ O.last="";O.v=0;O.eq=0;FB.update(RR("state"),{phase:"pick",round:s.round+1,seq:seq,start:start,stones:stn,order:ord,max:mx,result:null})}
+function ov(){FB.update(RR("state"),{phase:"over"})}
+async function okp(){var r=O.st.round,v=O.v||0;O.my={round:r,v:v};O.v=0;
+ try{await FB.set(RF("private/"+O.id+"/hand"),O.my)}catch(e){}
+ await FB.set(RR("ready/"+O.id),{round:r})}
+function gu(x){FB.set(RR("guess/"+O.id),{round:O.st.round,v:x})}
+function put(h,k){app.className=O.k===k?"noanim":"";O.k=k;app.innerHTML=h}
+function rows(a,f){return '<div class="card">'+a.map(f).join("")+'</div>'}
+function ui(){var s=O.st,r=s.round,me=O.id,o=s.order||[],inn=o.indexOf(me)>=0,hs=s.host===me,P=s.phase,R=s.result;
+ if(P=="lobby"){var ids=pids();
+  put('<h2>Raum <span style="letter-spacing:.15em;color:var(--acc)">'+O.code+'</span></h2><p>Gib diesen Code deinen Freunden, damit sie auf ihren Handys beitreten.</p>'+rows(ids,function(i){return '<div class="pl"><span>'+oa(i)+' '+on(i)+(i===s.host?' <span class="tag">Gastgeber</span>':'')+'</span></div>'})+(hs?(ids.length>1?'<button class="main" onclick="nr(1)">Spiel starten</button>':'<p>Warte auf mindestens einen weiteren Spieler.</p>'):'<p>Warte, bis der Gastgeber das Spiel startet.</p>'),"l"+ids.length);return}
+ if(P=="pick"){var d=O.rd,mine=d[me]&&d[me].round===r,n=o.filter(function(i){return d[i]&&d[i].round===r}).length;
+  var wl=rows(o,function(i){return '<div class="pl"><span>'+oa(i)+' '+on(i)+'</span><span>'+(d[i]&&d[i].round===r?"✅":"⏳")+'</span></div>'});
+  if(!inn){put('<h2>Du bist raus 🎉</h2><p>Du hast keine Kiesel mehr. Feuere die anderen an.</p>'+wl,"o"+r+n);return}
+  if(mine){put(steps(0)+'<h2>Kiesel versteckt</h2><p>Wir warten auf die anderen.</p>'+wl,"w"+r+n);return}
+  var m=s.stones[me];O.v=Math.min(O.v||0,m);
+  put(steps(0)+'<h2>Kiesel verstecken</h2><p>Du hast '+m+' Kiesel. Wie viele steckst du in die Faust?</p><div class="stepper"><button onclick="O.v=Math.max(0,(O.v||0)-1);ui()" aria-label="Weniger">−</button><div class="v">'+O.v+'</div><button onclick="O.v=Math.min('+m+',(O.v||0)+1);ui()" aria-label="Mehr">+</button></div><div style="text-align:center;margin-bottom:10px">'+stones(O.v,m)+'</div><button class="main" onclick="okp()">Verstecken</button>',"p"+r);return}
+ if(P=="guess"){var g=O.gs,turn=o.filter(function(i){return !(g[i]&&g[i].round===r)})[0];
+  var list=cards(o.map(function(i){var x=g[i]&&g[i].round===r;return {a:oa(i),n:on(i),g:x?g[i].v:undefined,s:s.stones[i],t:i===turn}}));
+  if(turn===me){var u=o.filter(function(i){return g[i]&&g[i].round===r}).map(function(i){return g[i].v}),bt="",x;for(x=0;x<=s.max;x++)bt+='<button '+(u.indexOf(x)>=0?"disabled":"")+' onclick="gu('+x+')">'+x+'</button>';
+   put(steps(1)+'<h2>Du bist dran!</h2><p>In deiner Faust: <b style="color:var(--ink)">'+(O.my&&O.my.round===r?O.my.v:"?")+'</b>. Rate die Summe (0–'+s.max+'). Schon genannte Zahlen sind gesperrt.</p>'+list+'<div class="grid">'+bt+'</div>',"g"+r+turn)}
+  else put(steps(1)+'<h2>'+oa(turn)+' '+on(turn)+' rät</h2><p>Warte, bis du an der Reihe bist.</p>'+list,"gw"+r+turn);return}
+ if(P=="reveal"){if(inn&&O.my&&O.my.round===r&&O.hk!==r){O.hk=r;FB.set(RR("hands/"+me),{round:r,v:O.my.v})}
+  put(steps(2)+'<h2>Hände auf…</h2><div style="font-size:90px;text-align:center">✊</div>',"r"+r);return}
+ if(P=="result"&&R){if(O.rk!==r){O.rk=r;O.qp=q(R.hit?HQ:NQ);sfx(R.hit?"win":"wah");if(R.hit)confetti()}
+  put(steps(2)+'<h2>Hände auf!</h2>'+cards(o.map(function(i){return {a:oa(i),n:on(i),h:R.h[i],g:R.g[i],hit:i===R.hit,s:s.stones[i]}}),R.t)+'<p class="after">'+(R.hit?'<b style="color:var(--ink)">'+on(R.hit)+'</b> trifft! ':'')+O.qp+'</p>'+(hs?'<button class="main after" onclick="'+(R.over?"ov()":"nr()")+'">'+(R.over?"Ergebnis ansehen":"Nächste Runde")+'</button>':'<p class="after">Warte auf den Gastgeber.</p>'),"x"+r);return}
+ if(P=="over"){var l=Object.keys(s.stones).filter(function(i){return s.stones[i]>0})[0];
+  if(O.ok!==r){O.ok=r;confetti();sfx("fanfare")}
+  put('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+oa(l)+' '+on(l)+'</b>. '+(O.eq||(O.eq=q(EQ)))+'</p>'+(hs?'<button class="main" onclick="nr(1)">Nochmal spielen</button>':'<p>Warte auf den Gastgeber.</p>'),"v"+r)}}
+setup();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,set,update,get,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+var fb=initializeApp({apiKey:"AIzaSyAgr24vJppP9xWdOuIrLOe0OgTmjgztOuI",authDomain:"kiesel-raten.firebaseapp.com",databaseURL:"https://kiesel-raten-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kiesel-raten",storageBucket:"kiesel-raten.firebasestorage.app",messagingSenderId:"843722117932",appId:"1:843722117932:web:59d9d4db550381bd265289"});
+var auth=getAuth(fb);
+window.FB={auth:auth,db:getDatabase(fb),ref:ref,set:set,update:update,get:get,onValue:onValue,signInAnonymously:signInAnonymously};
+signInAnonymously(auth).catch(function(){});
+</script>
+</body>
+</html>
