@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kiesel-Raten</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kiesel">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
 <style>
 :root{--bg:#e8ebe4;--surf:#f8f9f4;--ink:#1f2a25;--mut:#59655e;--acc:#2f6b4f;--accT:#fff;--stone:#8d8a82;--stone2:#6f6c65;--ok:#2a7a4a;--bad:#b4532f;--line:#c9d0c3;--spk:#d9a21c;--hi:#fff1c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -66,7 +72,7 @@ button:disabled{opacity:.25;cursor:not-allowed;text-decoration:line-through}
 .mascot{display:flex;justify-content:center;align-items:flex-end;height:96px}
 .mascot .s{font-size:64px;animation:bounce 1.5s ease-in-out infinite}
 .dots::after{content:"";animation:dots 1.2s steps(1) infinite}
-.snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:8}
+.snd{display:flex;gap:6px;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:8}
 .snd button{width:46px;height:46px;padding:0;font-size:21px;border-radius:50%;flex:none}
 .cf{position:fixed;top:-40px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}
 @keyframes tw{from{opacity:.1}to{opacity:.7}}
@@ -88,7 +94,7 @@ button:disabled{opacity:.25;cursor:not-allowed;text-decoration:line-through}
 </style>
 </head>
 <body>
-<div class="snd"><button id="bs" onclick="tgS()" aria-label="Geräusche an oder aus">🪨</button></div>
+<div class="snd"><button id="bl" onclick="cyc()" style="font-size:15px" aria-label="Sprache / Język / Language / Idioma">DE</button><button id="bs" onclick="tgS()" aria-label="Geräusche an oder aus">🪨</button></div>
 <div id="app"></div>
 <script>
 var S={n:3,h:1},app=document.getElementById("app"),AV=["🦊","🐸","🐙","🦉","🐧","🦄"],BN=["Anna","Lena","Sophie","Marie","Lisa","Julia","Max","Jonas","Felix","Paul","Lukas","Tim"],
@@ -157,9 +163,9 @@ function reveal(){var a=act(),tot=0,hit=-1;a.forEach(function(i){tot+=S.hands[i]
  show(steps(2)+'<h2>Hände auf!</h2>'+cards(L,tot)+'<p class="after">'+qp+'</p><button class="main after" onclick="'+(over?"end()":"nextRound()")+'">'+(over?"Ergebnis ansehen":"Nächste Runde")+'</button>');
  a.forEach(function(x,k){setTimeout(function(){sfx("clack")},600+700*k)});setTimeout(function(){sfx(hit>=0?"win":"wah");if(hit>=0)confetti()},600+700*a.length)}
 function nextRound(){var n=S.start;do{n=(n+1)%S.p.length}while(S.p[n].stones<1);S.start=n;round()}
-function end(){var l=act()[0],p=S.p[l],h="";confetti();sfx("fanfare");
+function end(){var l=act()[0],p=S.p[l],h="";S.sc=S.sc||{};S.p.forEach(function(x,i){if(x.human){var v=S.sc[x.name]=S.sc[x.name]||[0,0];v[i===l?1:0]++}});confetti();sfx("fanfare");
  S.p.forEach(function(x,i){h+='<div class="pl'+(i===l?" loser":"")+'"><span>'+x.a+' '+x.name+'</span><span>'+(i===l?"verliert":"gewinnt")+'</span></div>'});
- show('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+p.a+' '+p.name+'</b>. '+q(EQ)+'</p><div class="card">'+h+'</div><button class="main" onclick="startGame()">Nochmal spielen</button><button class="main alt" onclick="setup()">Einstellungen ändern</button>')}
+ show('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+p.a+' '+p.name+'</b>. '+q(EQ)+'</p><div class="card">'+h+'</div>'+scoreCard(S.sc)+'<button class="main" onclick="startGame()">Nochmal spielen</button><button class="main alt" onclick="setup()">Einstellungen ändern</button>')}
 /* Online (Firebase) */
 var O={pl:{},rd:{},gs:{},hd:{}};
 function on(i){var p=O.pl[i];return p?esc(p.name):"?"}
@@ -222,8 +228,116 @@ function ui(){var s=O.st,r=s.round,me=O.id,o=s.order||[],inn=o.indexOf(me)>=0,hs
  if(P=="result"&&R){if(O.rk!==r){O.rk=r;O.qp=q(R.hit?HQ:NQ);sfx(R.hit?"win":"wah");if(R.hit)confetti()}
   put(steps(2)+'<h2>Hände auf!</h2>'+cards(o.map(function(i){return {a:oa(i),n:on(i),h:R.h[i],g:R.g[i],hit:i===R.hit,s:s.stones[i]}}),R.t)+'<p class="after">'+(R.hit?'<b style="color:var(--ink)">'+on(R.hit)+'</b> trifft! ':'')+O.qp+'</p>'+(hs?'<button class="main after" onclick="'+(R.over?"ov()":"nr()")+'">'+(R.over?"Ergebnis ansehen":"Nächste Runde")+'</button>':'<p class="after">Warte auf den Gastgeber.</p>'),"x"+r);return}
  if(P=="over"){var l=Object.keys(s.stones).filter(function(i){return s.stones[i]>0})[0];
-  if(O.ok!==r){O.ok=r;confetti();sfx("fanfare")}
-  put('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+oa(l)+' '+on(l)+'</b>. '+(O.eq||(O.eq=q(EQ)))+'</p>'+(hs?'<button class="main" onclick="nr(1)">Nochmal spielen</button>':'<p>Warte auf den Gastgeber.</p>'),"v"+r)}}
+  if(O.ok!==r){O.ok=r;O.sc=O.sc||{};Object.keys(s.stones).forEach(function(i){var k=on(i),v=O.sc[k]=O.sc[k]||[0,0];v[s.stones[i]>0?1:0]++});confetti();sfx("fanfare")}
+  put('<h1>Spielende</h1><p>Mit Kiesel übrig geblieben: <b class="loser">'+oa(l)+' '+on(l)+'</b>. '+(O.eq||(O.eq=q(EQ)))+'</p>'+scoreCard(O.sc)+(hs?'<button class="main" onclick="nr(1)">Nochmal spielen</button>':'<p>Warte auf den Gastgeber.</p>'),"v"+r)}}
+/* Sprachen */
+var LG=["de","pl","en","es"],LANG="de",TT=["Kiesel-Raten","Zgaduj kamyki","Pebble Guess","Adivina el guijarro"];
+try{LANG=localStorage.getItem("kl")||""}catch(e){}
+if(LG.indexOf(LANG)<0){var nl=(navigator.language||"de").slice(0,2);LANG=LG.indexOf(nl)>=0?nl:"de"}
+[NQ,HQ,TQ,PQ,EQ].forEach(function(a){a.length=3});
+var DD=[
+["Verstecke 0 bis 3 Kiesel in der Faust und rate, wie viele es zusammen sind. Jede Zahl darf nur einmal genannt werden. Wer richtig rät, legt einen Kiesel ab. Wer als Letzter noch Kiesel hat, verliert.","Ukryj w pięści od 0 do 3 kamyków i zgadnij, ile ich jest razem. Każdą liczbę można podać tylko raz. Kto trafi, odkłada kamyk. Kto jako ostatni zostanie z kamykami, przegrywa.","Hide 0 to 3 pebbles in your fist and guess how many there are in total. Each number can only be called once. Whoever guesses right drops a pebble. The last player still holding pebbles loses.","Esconde de 0 a 3 guijarros en el puño y adivina cuántos hay en total. Cada número solo se puede decir una vez. Quien acierta deja un guijarro. Quien se queda el último con guijarros pierde."],
+["Wie viele Spieler?","Ilu graczy?","How many players?","¿Cuántos jugadores?"],
+["Davon echte Menschen (der Rest sind Bots)","W tym prawdziwi ludzie (reszta to boty)","Of those, real people (the rest are bots)","De ellos, personas reales (el resto son bots)"],
+["Deine Namen (Bots bekommen zufällige Namen)","Wasze imiona (boty dostają losowe imiona)","Your names (bots get random names)","Vuestros nombres (los bots reciben nombres al azar)"],
+["Los geht’s","Zaczynamy","Let’s go","¡Vamos!"],
+["🌐 Online mit Freunden","🌐 Online ze znajomymi","🌐 Online with friends","🌐 En línea con amigos"],
+["Spieler ","Gracz ","Player ","Jugador "],
+["=Du","Ty","You","Tú"],
+["=Kiesel-Raten","Zgaduj kamyki","Pebble Guess","Adivina el guijarro"],
+["1 Verstecken","1 Ukryj","1 Hide","1 Esconder"],["2 Raten","2 Zgaduj","2 Guess","2 Adivinar"],["3 Aufdecken","3 Odkryj","3 Reveal","3 Revelar"],
+["Handy weitergeben","Podaj telefon dalej","Pass the phone","Pasa el móvil"],
+["Jetzt ist ","Teraz gra: ","Now playing: ","Ahora juega: "],
+[" dran. Alle anderen schauen weg.",". Reszta niech nie patrzy.",". Everyone else, look away.",". Los demás, no miréis."],
+["Ich bin ","Jestem: ","I am ","Soy "],
+["Kiesel verstecken","Schowaj kamyki","Hide your pebbles","Esconde tus guijarros"],
+["Du hast ","Liczba twoich kamyków: ","Your pebbles: ","Tus guijarros: "],
+[" Kiesel. Wie viele steckst du in die Faust?",". Ile chowasz w pięści?",". How many do you hide in your fist?",". ¿Cuántos escondes en el puño?"],
+["=Verstecken","Ukryj","Hide","Esconder"],["=Weniger","Mniej","Fewer","Menos"],["=Mehr","Więcej","More","Más"],
+[" überlegt"," myśli"," is thinking"," está pensando"],
+["Summe raten","Zgadnij sumę","Guess the total","Adivina el total"],
+["In deiner Faust: ","W twojej pięści: ","In your fist: ","En tu puño: "],
+["Insgesamt sind 0 bis ","Suma może wynosić od 0 do ","The total is between 0 and ","El total está entre 0 y "],
+[" Kiesel im Spiel. Schon genannte Zahlen sind gesperrt.",". Użyte już liczby są zablokowane.",". Numbers already called are locked.",". Los números ya dichos están bloqueados."],
+["=Tipp","Typ","Guess","Apuesta"],
+["=ist dran","na ruchu","to play","le toca"],
+["Treffer! −1 Kiesel","Trafienie! −1 kamyk","Hit! −1 pebble","¡Acierto! −1 guijarro"],
+["Summe aller Kiesel","Suma wszystkich kamyków","Total of all pebbles","Suma de todos los guijarros"],
+["Hände auf!","Otwórzcie dłonie!","Hands open!","¡Abrid las manos!"],
+["Hände auf…","Otwórzcie dłonie…","Hands open…","Abrid las manos…"],
+[" trifft! "," trafia! "," hits! "," acierta! "],
+["Ergebnis ansehen","Zobacz wynik","See the result","Ver resultado"],
+["Nächste Runde","Następna runda","Next round","Siguiente ronda"],
+["Spielende","Koniec gry","Game over","Fin del juego"],
+["Mit Kiesel übrig geblieben: ","Z kamykami został: ","Left with pebbles: ","Se quedó con guijarros: "],
+["=verliert","przegrywa","loses","pierde"],["=gewinnt","wygrywa","wins","gana"],
+["Nochmal spielen","Zagraj jeszcze raz","Play again","Jugar otra vez"],
+["Einstellungen ändern","Zmień ustawienia","Change settings","Cambiar ajustes"],
+["Bilanz dieser Sitzung","Bilans tej sesji","Score this session","Marcador de la sesión"],
+["Online nicht verfügbar","Online niedostępne","Online not available","En línea no disponible"],
+["Die Verbindung zu Firebase konnte nicht geladen werden. Prüfe dein Internet und lade die Seite neu.","Nie udało się połączyć z Firebase. Sprawdź internet i odśwież stronę.","Could not connect to Firebase. Check your internet and reload the page.","No se pudo conectar con Firebase. Revisa tu internet y recarga la página."],
+["=Zurück","Wróć","Back","Atrás"],
+["Anmeldung fehlgeschlagen","Logowanie nie powiodło się","Sign-in failed","Error al iniciar sesión"],
+["Die anonyme Anmeldung ist in Firebase nicht aktiviert oder das Netz ist weg.","Logowanie anonimowe nie jest włączone w Firebase albo nie ma sieci.","Anonymous sign-in is not enabled in Firebase, or the network is down.","El acceso anónimo no está activado en Firebase o no hay red."],
+["Online spielen","Gra online","Play online","Jugar en línea"],
+["Jeder spielt auf dem eigenen Handy, ganz ohne Konto. Erstelle einen Raum oder tritt mit dem Code eines Freundes bei.","Każdy gra na swoim telefonie, bez konta. Utwórz pokój albo dołącz kodem od znajomego.","Everyone plays on their own phone, no account needed. Create a room or join with a friend’s code.","Cada uno juega en su móvil, sin cuenta. Crea una sala o únete con el código de un amigo."],
+["Dein Name","Twoje imię","Your name","Tu nombre"],
+["Raum erstellen","Utwórz pokój","Create room","Crear sala"],
+["Code von einem Freund","Kod od znajomego","Code from a friend","Código de un amigo"],
+["=z. B. KWAT","np. KWAT","e.g. KWAT","p. ej. KWAT"],
+["Beitreten","Dołącz","Join","Unirse"],
+["Raum konnte nicht erstellt werden. Sind die Regeln in Firebase eingetragen?","Nie udało się utworzyć pokoju. Czy reguły są wpisane w Firebase?","Could not create the room. Are the rules set in Firebase?","No se pudo crear la sala. ¿Están puestas las reglas en Firebase?"],
+["Bitte 4 Buchstaben eingeben.","Wpisz 4 litery kodu.","Please enter 4 letters.","Introduce 4 letras."],
+["Diesen Raum gibt es nicht.","Taki pokój nie istnieje.","This room does not exist.","Esa sala no existe."],
+["Beitritt fehlgeschlagen.","Nie udało się dołączyć.","Could not join.","No se pudo unir."],
+["Verbindung unterbrochen","Połączenie przerwane","Connection lost","Conexión perdida"],
+["Lade die Seite neu und tritt mit demselben Code wieder bei.","Odśwież stronę i dołącz ponownie tym samym kodem.","Reload the page and rejoin with the same code.","Recarga la página y vuelve a unirte con el mismo código."],
+["Raum ","Pokój ","Room ","Sala "],
+["Gib diesen Code deinen Freunden, damit sie auf ihren Handys beitreten.","Podaj ten kod znajomym, żeby dołączyli na swoich telefonach.","Give this code to your friends so they can join on their phones.","Dale este código a tus amigos para que se unan desde sus móviles."],
+["=Gastgeber","gospodarz","host","anfitrión"],
+["Spiel starten","Zacznij grę","Start game","Empezar partida"],
+["Warte auf mindestens einen weiteren Spieler.","Czekaj na co najmniej jednego gracza.","Wait for at least one more player.","Espera al menos a otro jugador."],
+["Warte, bis der Gastgeber das Spiel startet.","Czekaj, aż gospodarz zacznie grę.","Wait until the host starts the game.","Espera a que el anfitrión empiece la partida."],
+["Du bist raus 🎉","Jesteś poza grą 🎉","You are out 🎉","Estás fuera 🎉"],
+["Du hast keine Kiesel mehr. Feuere die anderen an.","Nie masz już kamyków. Kibicuj pozostałym.","You have no pebbles left. Cheer the others on.","Ya no tienes guijarros. Anima a los demás."],
+["Kiesel versteckt","Kamyki ukryte","Pebbles hidden","Guijarros escondidos"],
+["Wir warten auf die anderen.","Czekamy na pozostałych.","Waiting for the others.","Esperando a los demás."],
+["Du bist dran!","Twoja kolej!","Your turn!","¡Te toca!"],
+[" Rate die Summe (0–"," Zgadnij sumę (0–"," Guess the total (0–"," Adivina el total (0–"],
+["). Schon genannte Zahlen sind gesperrt.","). Użyte liczby są zablokowane.","). Numbers already called are locked.","). Los números ya dichos están bloqueados."],
+[" rät"," zgaduje"," is guessing"," adivina"],
+["Warte, bis du an der Reihe bist.","Poczekaj na swoją kolej.","Wait for your turn.","Espera tu turno."],
+["Warte auf den Gastgeber.","Czekaj na gospodarza.","Wait for the host.","Espera al anfitrión."],
+["Keiner richtig. Die Kiesel kichern.","Nikt nie trafił. Kamyki chichoczą.","Nobody got it. The pebbles are giggling.","Nadie acertó. Los guijarros se ríen."],
+["Alle daneben! Sogar die Kiesel lachen.","Wszyscy pudłują! Nawet kamyki się śmieją.","All wrong! Even the pebbles are laughing.","¡Todos fallan! Hasta los guijarros se ríen."],
+["Null Treffer. Die Wahrsager haben frei.","Zero trafień. Wróżbici mają wolne.","Zero hits. The fortune tellers have the day off.","Cero aciertos. Los adivinos libran hoy."],
+["Legt einen Kiesel ab und grinst.","Odkłada kamyk i szczerzy się.","Drops a pebble and grins.","Deja un guijarro y sonríe."],
+["Die Wahrsagerin vom Jahrmarkt wäre neidisch.","Wróżka z jarmarku by zazdrościła.","The fairground fortune teller would be jealous.","La adivina de la feria estaría celosa."],
+["Der Kiesel fliegt davon wie aus einer Schleuder.","Kamyk odlatuje jak z procy.","The pebble flies off like from a slingshot.","El guijarro sale volando como de una honda."],
+["Zählt die Kiesel an den Fingern.","Liczy kamyki na palcach.","Counts the pebbles on their fingers.","Cuenta los guijarros con los dedos."],
+["Fragt den eigenen Kiesel um Rat.","Pyta własny kamyk o radę.","Asks their own pebble for advice.","Le pide consejo a su guijarro."],
+["Tut so, als wüsste er es.","Udaje, że wie.","Pretends to know.","Finge que lo sabe."],
+["Mach ein Pokergesicht.","Zrób pokerową minę.","Keep a poker face.","Pon cara de póquer."],
+["Nicht blinzeln!","Nie mrugaj!","Don’t blink!","¡No parpadees!"],
+["Kiesel lügen nicht, du schon.","Kamyki nie kłamią, ale ty możesz.","Pebbles don’t lie, but you can.","Los guijarros no mienten, tú sí."],
+["Gibt eine Runde aus!","Stawia rundę!","Buys a round!","¡Invita a una ronda!"],
+["Bekommt den Titel Steinherz.","Dostaje tytuł Kamiennego Serca.","Gets the title Heart of Stone.","Recibe el título Corazón de Piedra."],
+["Die Kiesel mochten ihn zu sehr.","Kamyki tak go polubiły, że nie chciały odejść.","The pebbles liked him too much.","Los guijarros lo querían demasiado."]
+];
+DD.sort(function(a,b){return b[0].length-a[0].length});
+function tx(s){if(LANG=="de")return s;var k=LG.indexOf(LANG);
+ for(var i=0;i<DD.length;i++){var e=DD[i],d=e[0];
+  if(d.charAt(0)=="="){if(s.trim()==d.slice(1))return s.replace(d.slice(1),e[k])}
+  else if(s.indexOf(d)>=0)s=s.split(d).join(e[k])}
+ return s}
+function tr(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,A=[];while(n=w.nextNode())A.push(n);
+ A.forEach(function(n){if(n.__o===undefined)n.__o=n.nodeValue;var v=tx(n.__o);if(v!==n.nodeValue)n.nodeValue=v});
+ root.querySelectorAll("[placeholder],[aria-label]").forEach(function(e){["placeholder","aria-label"].forEach(function(a){if(e.hasAttribute(a)){var k="_o"+a;if(e[k]===undefined)e[k]=e.getAttribute(a);var v=tx(e[k]);if(v!==e.getAttribute(a))e.setAttribute(a,v)}})})}
+function setLang(l){LANG=l;try{localStorage.setItem("kl",l)}catch(e){}document.documentElement.lang=l;document.title=TT[LG.indexOf(l)];document.getElementById("bl").textContent=l.toUpperCase();tr(app)}
+function cyc(){setLang(LG[(LG.indexOf(LANG)+1)%LG.length])}
+new MutationObserver(function(){tr(app)}).observe(app,{childList:true,subtree:true});
+function scoreCard(sc){var h="";Object.keys(sc||{}).forEach(function(n){h+='<div class="pl"><span>'+n+'</span><span>✅ '+sc[n][0]+' · ❌ '+sc[n][1]+'</span></div>'});return h?'<div class="card"><div class="lbl">Bilanz dieser Sitzung</div>'+h+'</div>':''}
+setLang(LANG);
 setup();
 </script>
 <script type="module">

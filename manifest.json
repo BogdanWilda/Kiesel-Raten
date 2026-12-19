@@ -1,0 +1,17 @@
+{
+ "name": "Kiesel-Raten",
+ "short_name": "Kiesel",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e8ebe4",
+ "theme_color": "#2f6b4f",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
